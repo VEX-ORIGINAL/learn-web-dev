@@ -1,26 +1,275 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <!--
-      ЗАДАНИЕ
-      ========
-      Сверстать страницу выбора даты и времени по своему макету.
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f1">
+    <title>Выбор даты и времени — Контур</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="booking-page">
+    <header class="site-header">
+        <div class="shell header-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">К</span>
+                <div>
+                    <p class="brand-name">КОНТУР</p>
+                    <p class="brand-caption">Барбершоп</p>
+                </div>
+            </div>
+            <p class="header-caption">Онлайн-запись</p>
+        </div>
+    </header>
 
-      Пока это только вёрстка. Никакого JavaScript — ни кликов,
-      ни переходов, ни выбора дня. Всё статично.
+    <main class="shell booking-main">
+        <nav class="booking-progress" aria-label="Этапы записи">
+            <ol class="steps">
+                <li class="step step-complete"><span class="step-marker" aria-hidden="true">✓</span>Услуги</li>
+                <li class="step step-current" aria-current="step"><span class="step-marker" aria-hidden="true">2</span>Дата и время</li>
+                <li class="step"><span class="step-marker" aria-hidden="true">3</span>Подтверждение</li>
+            </ol>
+        </nav>
 
-      Стили пишите в styles.css. Разметку — здесь.
-    -->
+        <div class="page-intro">
+            <h1 class="page-title">Выберите дату и время</h1>
+            <p class="page-description">Когда вам удобно прийти на стрижку?</p>
+        </div>
 
-    <div class="page">
-      <!-- Начните отсюда. Разметьте шапку, основную область
-           с календарём и слотами, подвал. -->
-    </div>
-  </body>
+        <form class="booking-layout">
+            <div class="appointment-picker">
+                <section class="picker-section" aria-labelledby="date-heading">
+                    <div class="section-heading">
+                        <h2 class="section-title" id="date-heading">Дата визита</h2>
+                        <p class="month-label">Декабрь 2026</p>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                    </div>
+                    <div class="calendar-days" role="group" aria-label="Дни месяца">
+                        <span aria-hidden="true"></span>
+                        <label class="calendar-day day-1">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-01" aria-label="1 декабря" disabled>
+                            <span aria-hidden="true">1</span>
+                        </label>
+                        <label class="calendar-day day-2">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-02" aria-label="2 декабря" disabled>
+                            <span aria-hidden="true">2</span>
+                        </label>
+                        <label class="calendar-day day-3">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-03" aria-label="3 декабря" disabled>
+                            <span aria-hidden="true">3</span>
+                        </label>
+                        <label class="calendar-day day-4">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-04" aria-label="4 декабря" disabled>
+                            <span aria-hidden="true">4</span>
+                        </label>
+                        <label class="calendar-day day-5">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-05" aria-label="5 декабря" disabled>
+                            <span aria-hidden="true">5</span>
+                        </label>
+                        <label class="calendar-day day-6">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-06" aria-label="6 декабря" disabled>
+                            <span aria-hidden="true">6</span>
+                        </label>
+                        <label class="calendar-day day-7">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-07" aria-label="7 декабря" disabled>
+                            <span aria-hidden="true">7</span>
+                        </label>
+                        <label class="calendar-day day-8">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-08" aria-label="8 декабря" disabled>
+                            <span aria-hidden="true">8</span>
+                        </label>
+                        <label class="calendar-day day-9">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-09" aria-label="9 декабря" disabled>
+                            <span aria-hidden="true">9</span>
+                        </label>
+                        <label class="calendar-day day-10">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-10" aria-label="10 декабря" disabled>
+                            <span aria-hidden="true">10</span>
+                        </label>
+                        <label class="calendar-day day-11">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-11" aria-label="11 декабря" disabled>
+                            <span aria-hidden="true">11</span>
+                        </label>
+                        <label class="calendar-day day-12">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-12" aria-label="12 декабря" disabled>
+                            <span aria-hidden="true">12</span>
+                        </label>
+                        <label class="calendar-day day-13">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-13" aria-label="13 декабря" disabled>
+                            <span aria-hidden="true">13</span>
+                        </label>
+                        <label class="calendar-day day-14">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-14" aria-label="14 декабря" checked>
+                            <span aria-hidden="true">14</span>
+                        </label>
+                        <label class="calendar-day day-15">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-15" aria-label="15 декабря">
+                            <span aria-hidden="true">15</span>
+                        </label>
+                        <label class="calendar-day day-16">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-16" aria-label="16 декабря">
+                            <span aria-hidden="true">16</span>
+                        </label>
+                        <label class="calendar-day day-17">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-17" aria-label="17 декабря">
+                            <span aria-hidden="true">17</span>
+                        </label>
+                        <label class="calendar-day day-18">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-18" aria-label="18 декабря">
+                            <span aria-hidden="true">18</span>
+                        </label>
+                        <label class="calendar-day day-19">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-19" aria-label="19 декабря">
+                            <span aria-hidden="true">19</span>
+                        </label>
+                        <label class="calendar-day day-20">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-20" aria-label="20 декабря">
+                            <span aria-hidden="true">20</span>
+                        </label>
+                        <label class="calendar-day day-21">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-21" aria-label="21 декабря">
+                            <span aria-hidden="true">21</span>
+                        </label>
+                        <label class="calendar-day day-22">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-22" aria-label="22 декабря">
+                            <span aria-hidden="true">22</span>
+                        </label>
+                        <label class="calendar-day day-23">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-23" aria-label="23 декабря">
+                            <span aria-hidden="true">23</span>
+                        </label>
+                        <label class="calendar-day day-24">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-24" aria-label="24 декабря">
+                            <span aria-hidden="true">24</span>
+                        </label>
+                        <label class="calendar-day day-25">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-25" aria-label="25 декабря">
+                            <span aria-hidden="true">25</span>
+                        </label>
+                        <label class="calendar-day day-26">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-26" aria-label="26 декабря">
+                            <span aria-hidden="true">26</span>
+                        </label>
+                        <label class="calendar-day day-27">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-27" aria-label="27 декабря">
+                            <span aria-hidden="true">27</span>
+                        </label>
+                        <label class="calendar-day day-28">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-28" aria-label="28 декабря">
+                            <span aria-hidden="true">28</span>
+                        </label>
+                        <label class="calendar-day day-29">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-29" aria-label="29 декабря">
+                            <span aria-hidden="true">29</span>
+                        </label>
+                        <label class="calendar-day day-30">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-30" aria-label="30 декабря">
+                            <span aria-hidden="true">30</span>
+                        </label>
+                        <label class="calendar-day day-31">
+                            <input class="choice-input" type="radio" name="visit-date" value="2026-12-31" aria-label="31 декабря">
+                            <span aria-hidden="true">31</span>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="picker-section time-section" aria-labelledby="time-heading">
+                    <div class="section-heading time-heading">
+                        <h2 class="section-title" id="time-heading">Время визита</h2>
+                        <p class="unavailable-key"><span class="unavailable-sample" aria-hidden="true"></span>Занято</p>
+                    </div>
+                    <div class="time-slots" role="group" aria-label="Время визита">
+                        <label class="time-slot slot-1000">
+                            <input class="choice-input" type="radio" name="visit-time" value="10:00" aria-label="10:00, занято" disabled>
+                            <span aria-hidden="true">10:00</span>
+                        </label>
+                        <label class="time-slot slot-1045">
+                            <input class="choice-input" type="radio" name="visit-time" value="10:45" aria-label="10:45">
+                            <span aria-hidden="true">10:45</span>
+                        </label>
+                        <label class="time-slot slot-1130">
+                            <input class="choice-input" type="radio" name="visit-time" value="11:30" aria-label="11:30">
+                            <span aria-hidden="true">11:30</span>
+                        </label>
+                        <label class="time-slot slot-1215">
+                            <input class="choice-input" type="radio" name="visit-time" value="12:15" aria-label="12:15">
+                            <span aria-hidden="true">12:15</span>
+                        </label>
+                        <label class="time-slot slot-1300">
+                            <input class="choice-input" type="radio" name="visit-time" value="13:00" aria-label="13:00, занято" disabled>
+                            <span aria-hidden="true">13:00</span>
+                        </label>
+                        <label class="time-slot slot-1345">
+                            <input class="choice-input" type="radio" name="visit-time" value="13:45" aria-label="13:45">
+                            <span aria-hidden="true">13:45</span>
+                        </label>
+                        <label class="time-slot slot-1430">
+                            <input class="choice-input" type="radio" name="visit-time" value="14:30" aria-label="14:30">
+                            <span aria-hidden="true">14:30</span>
+                        </label>
+                        <label class="time-slot slot-1515">
+                            <input class="choice-input" type="radio" name="visit-time" value="15:15" aria-label="15:15, занято" disabled>
+                            <span aria-hidden="true">15:15</span>
+                        </label>
+                        <label class="time-slot slot-1600">
+                            <input class="choice-input" type="radio" name="visit-time" value="16:00" aria-label="16:00">
+                            <span aria-hidden="true">16:00</span>
+                        </label>
+                        <label class="time-slot slot-1645">
+                            <input class="choice-input" type="radio" name="visit-time" value="16:45" aria-label="16:45">
+                            <span aria-hidden="true">16:45</span>
+                        </label>
+                        <label class="time-slot slot-1730">
+                            <input class="choice-input" type="radio" name="visit-time" value="17:30" aria-label="17:30">
+                            <span aria-hidden="true">17:30</span>
+                        </label>
+                        <label class="time-slot slot-1815">
+                            <input class="choice-input" type="radio" name="visit-time" value="18:15" aria-label="18:15, занято" disabled>
+                            <span aria-hidden="true">18:15</span>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="booking-summary" aria-labelledby="summary-heading">
+                <h2 class="summary-title" id="summary-heading">Ваша запись</h2>
+                <dl class="summary-list">
+                    <div class="summary-row">
+                        <dt>Услуга</dt>
+                        <dd>Мужская стрижка</dd>
+                    </div>
+                    <div class="summary-row">
+                        <dt>Дата и время</dt>
+                        <dd class="visit-summary"><span class="summary-date"></span><span class="summary-time"></span></dd>
+                    </div>
+                    <div class="summary-row">
+                        <dt>Длительность</dt>
+                        <dd>45 минут</dd>
+                    </div>
+                </dl>
+                <div class="summary-total">
+                    <span>Итого</span>
+                    <strong>1 500 ₽</strong>
+                </div>
+                <button class="continue-button continue-placeholder" type="button" disabled>
+                    Продолжить <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+                <details class="booking-review">
+                    <summary class="continue-button">
+                        Продолжить <span class="button-arrow" aria-hidden="true">→</span>
+                    </summary>
+                    <p class="review-note">Вы выбрали дату и время. Запись пока не оформлена.</p>
+                </details>
+            </aside>
+        </form>
+    </main>
+
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <p>Контур · Барбершоп</p>
+            <p>Время указано по Москве</p>
+        </div>
+    </footer>
+</body>
 </html>
