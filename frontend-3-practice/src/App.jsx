@@ -1,59 +1,86 @@
-// App — корневой компонент приложения.
-//
-// ЗАДАНИЕ
-// --------
-// Перенесите свою страницу выбора даты и времени из нативного JS
-// на React. У вас уже есть:
-//   - готовая вёрстка (HTML);
-//   - готовые стили (CSS);
-//   - рабочий код на нативном JS (валидация дат, рендер календаря,
-//     обработчики кликов, выбор слота).
-//
-// Теперь нужно то же самое сделать в React.
-//
-// ЧТО НУЖНО СДЕЛАТЬ
-// ------------------
-// 1. Разбить страницу на компоненты. Как именно — решайте сами.
-//    Обычно выделяют: шапку, подвал, календарь, сетку слотов,
-//    нижнюю панель.
-//
-// 2. Перенести вёрстку из HTML в JSX. Стили оставить как есть,
-//    просто положить их в тот же проект (например, в src/styles/
-//    или рядом с компонентами).
-//
-// 3. Заменить нативное состояние (переменные + прямые манипуляции
-//    с DOM) на useState. Какие именно данные должны жить в состоянии —
-//    подумайте сами. Скорее всего: текущий месяц, выбранный день,
-//    выбранное время, массив слотов.
-//
-// 4. Рендер календаря и слотов делать через JSX и .map(),
-//    без innerHTML и querySelector.
-//
-// 5. Обработчики кликов — через onClick прямо в JSX,
-//    без addEventListener.
-//
-// 6. Функции для работы с датами, которые вы уже написали
-//    на нативном JS (построение сетки календаря, сравнение дат,
-//    проверка «не раньше сегодня»), можно переиспользовать.
-//    Они чистые — не зависят от React. Создайте файл
-//    src/utils/date.js и перенесите их туда.
-//
-//
-// ПОДСКАЗКА
-// ---------
-// Если что-то не работает или непонятно, как перевести нативный
-// код на React — вернитесь к лекции. Там разбирались все
-// основные приёмы: состояние, пропсы, рендер списков, колбэки.
-//
-// Ниже — пустой каркас. Здесь можно начать писать.
+import { useRef, useState } from "react";
+import BookingBottomBar from "./components/BookingBottomBar.jsx";
+import BookingSummary from "./components/BookingSummary.jsx";
+import Calendar from "./components/Calendar.jsx";
+import SiteFooter from "./components/SiteFooter.jsx";
+import SiteHeader from "./components/SiteHeader.jsx";
+import TimeSlots from "./components/TimeSlots.jsx";
+import { calendarDate, formatDay, getSalonToday, getSlots } from "./utils/date.js";
 
-function App() {
-  return (
-    <div>
-      {/* Начните отсюда. Например, разметьте .page, добавьте шапку,
-            основную область, подвал. */}
-    </div>
-  );
+export default function App() {
+    const [today] = useState(() => getSalonToday(new Date()));
+    const [currentYear, setCurrentYear] = useState(() => today.getUTCFullYear());
+    const [currentMonth, setCurrentMonth] = useState(() => today.getUTCMonth());
+    const [selectedDay, setSelectedDay] = useState(today);
+    const [selectedTime, setSelectedTime] = useState(null);
+    const [slots, setSlots] = useState(() => getSlots(today));
+    const reviewDialog = useRef(null);
+    const formattedDay = formatDay(selectedDay);
+
+    function changeMonth(offset) {
+        const month = calendarDate(currentYear, currentMonth + offset);
+        setCurrentYear(month.getUTCFullYear());
+        setCurrentMonth(month.getUTCMonth());
+    }
+
+    function selectDay(date) {
+        if (date < today || +date === +selectedDay) return;
+
+        setSelectedDay(date);
+        setSelectedTime(null);
+        setSlots(getSlots(date));
+    }
+
+    return (
+        <>
+            <SiteHeader />
+            <main className="shell booking-main">
+                <nav className="booking-progress" aria-label="Этапы записи">
+                    <ol className="steps">
+                        <li className="step step-complete">
+                            <span className="step-marker" aria-hidden="true">✓</span>Услуги
+                        </li>
+                        <li className="step step-current" aria-current="step">
+                            <span className="step-marker" aria-hidden="true">2</span>Дата и время
+                        </li>
+                        <li className="step">
+                            <span className="step-marker" aria-hidden="true">3</span>Подтверждение
+                        </li>
+                    </ol>
+                </nav>
+                <div className="page-intro">
+                    <h1 className="page-title">Выберите дату и время</h1>
+                    <p className="page-description">Когда вам удобно прийти на стрижку?</p>
+                </div>
+                <div className="booking-layout">
+                    <div className="appointment-picker">
+                        <Calendar
+                            year={currentYear}
+                            month={currentMonth}
+                            today={today}
+                            selectedDay={selectedDay}
+                            onMonthChange={changeMonth}
+                            onDaySelect={selectDay}
+                        />
+                        <TimeSlots slots={slots} selectedTime={selectedTime} onTimeSelect={setSelectedTime} />
+                        <BookingBottomBar
+                            formattedDay={formattedDay}
+                            selectedTime={selectedTime}
+                            onContinue={() => reviewDialog.current.showModal()}
+                        />
+                    </div>
+                    <BookingSummary />
+                </div>
+            </main>
+            <SiteFooter />
+            <dialog className="review-dialog" ref={reviewDialog} aria-labelledby="review-heading">
+                <h2 className="section-title" id="review-heading">Проверьте данные записи</h2>
+                <p className="review-details">{formattedDay} • {selectedTime}</p>
+                <p className="review-note">Запись пока не оформлена.</p>
+                <form method="dialog">
+                    <button className="review-close" type="submit" autoFocus>Вернуться к выбору</button>
+                </form>
+            </dialog>
+        </>
+    );
 }
-
-export default App;
