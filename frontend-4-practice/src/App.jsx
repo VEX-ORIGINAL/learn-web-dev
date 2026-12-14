@@ -1,59 +1,71 @@
-// App — корневой компонент приложения.
-//
-// ЗАДАНИЕ
-// --------
-// Перенесите свою страницу выбора даты и времени из нативного JS
-// на React. У вас уже есть:
-//   - готовая вёрстка (HTML);
-//   - готовые стили (CSS);
-//   - рабочий код на нативном JS (валидация дат, рендер календаря,
-//     обработчики кликов, выбор слота).
-//
-// Теперь нужно то же самое сделать в React.
-//
-// ЧТО НУЖНО СДЕЛАТЬ
-// ------------------
-// 1. Разбить страницу на компоненты. Как именно — решайте сами.
-//    Обычно выделяют: шапку, подвал, календарь, сетку слотов,
-//    нижнюю панель.
-//
-// 2. Перенести вёрстку из HTML в JSX. Стили оставить как есть,
-//    просто положить их в тот же проект (например, в src/styles/
-//    или рядом с компонентами).
-//
-// 3. Заменить нативное состояние (переменные + прямые манипуляции
-//    с DOM) на useState. Какие именно данные должны жить в состоянии —
-//    подумайте сами. Скорее всего: текущий месяц, выбранный день,
-//    выбранное время, массив слотов.
-//
-// 4. Рендер календаря и слотов делать через JSX и .map(),
-//    без innerHTML и querySelector.
-//
-// 5. Обработчики кликов — через onClick прямо в JSX,
-//    без addEventListener.
-//
-// 6. Функции для работы с датами, которые вы уже написали
-//    на нативном JS (построение сетки календаря, сравнение дат,
-//    проверка «не раньше сегодня»), можно переиспользовать.
-//    Они чистые — не зависят от React. Создайте файл
-//    src/utils/date.js и перенесите их туда.
-//
-//
-// ПОДСКАЗКА
-// ---------
-// Если что-то не работает или непонятно, как перевести нативный
-// код на React — вернитесь к лекции. Там разбирались все
-// основные приёмы: состояние, пропсы, рендер списков, колбэки.
-//
-// Ниже — пустой каркас. Здесь можно начать писать.
+import { useEffect, useState } from "react";
+import { fetchToday } from "./api.js";
+import BookingPicker from "./components/BookingPicker.jsx";
+import BookingSummary from "./components/BookingSummary.jsx";
+import SiteFooter from "./components/SiteFooter.jsx";
+import SiteHeader from "./components/SiteHeader.jsx";
+import { calendarDate } from "./utils/date.js";
 
-function App() {
-  return (
-    <div>
-      {/* Начните отсюда. Например, разметьте .page, добавьте шапку,
-            основную область, подвал. */}
-    </div>
-  );
+export default function App() {
+    const [todayRequest, setTodayRequest] = useState({ status: "loading" });
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function loadToday() {
+            try {
+                const { year, month, day } = await fetchToday(controller.signal);
+                if (controller.signal.aborted) return;
+                setTodayRequest({ status: "success", date: calendarDate(year, month, day) });
+            } catch {
+                if (controller.signal.aborted) return;
+                setTodayRequest({ status: "error" });
+            }
+        }
+
+        loadToday();
+        return () => controller.abort();
+    }, []);
+
+    return (
+        <>
+            <SiteHeader />
+            <main className="shell booking-main">
+                <nav className="booking-progress" aria-label="Этапы записи">
+                    <ol className="steps">
+                        <li className="step step-complete">
+                            <span className="step-marker" aria-hidden="true">✓</span>Услуги
+                        </li>
+                        <li className="step step-current" aria-current="step">
+                            <span className="step-marker" aria-hidden="true">2</span>Дата и время
+                        </li>
+                        <li className="step">
+                            <span className="step-marker" aria-hidden="true">3</span>Подтверждение
+                        </li>
+                    </ol>
+                </nav>
+                <div className="page-intro">
+                    <h1 className="page-title">Выберите дату и время</h1>
+                    <p className="page-description">Когда вам удобно прийти на стрижку?</p>
+                </div>
+                <div className="booking-layout">
+                    {todayRequest.status === "success" ? (
+                        <BookingPicker today={todayRequest.date} />
+                    ) : (
+                        <section className="appointment-picker picker-section" aria-label="Календарь">
+                            {todayRequest.status === "error" ? (
+                                <p className="request-error" role="alert">
+                                    Не удалось загрузить календарь. Обновите страницу и попробуйте ещё раз.
+                                </p>
+                            ) : (
+                                <p className="request-status" role="status">Загрузка…</p>
+                            )}
+                        </section>
+                    )}
+                    <BookingSummary />
+                </div>
+            </main>
+            <SiteFooter />
+        </>
+    );
 }
-
-export default App;
