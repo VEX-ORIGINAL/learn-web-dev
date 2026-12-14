@@ -1,14 +1,110 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Выбор даты и времени</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="page">
-      <!-- Перенесите вашу верстку. Удалите статичные данные. Подключите скрипт -->
-    </div>
-  </body>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f1">
+    <title>Выбор даты и времени — Контур</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="booking-page">
+    <header class="site-header">
+        <div class="shell header-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">К</span>
+                <div>
+                    <p class="brand-name">КОНТУР</p>
+                    <p class="brand-caption">Барбершоп</p>
+                </div>
+            </div>
+            <p class="header-caption">Онлайн-запись</p>
+        </div>
+    </header>
+
+    <main class="shell booking-main">
+        <nav class="booking-progress" aria-label="Этапы записи">
+            <ol class="steps">
+                <li class="step step-complete"><span class="step-marker" aria-hidden="true">✓</span>Услуги</li>
+                <li class="step step-current" aria-current="step"><span class="step-marker" aria-hidden="true">2</span>Дата и время</li>
+                <li class="step"><span class="step-marker" aria-hidden="true">3</span>Подтверждение</li>
+            </ol>
+        </nav>
+
+        <div class="page-intro">
+            <h1 class="page-title">Выберите дату и время</h1>
+            <p class="page-description">Когда вам удобно прийти на стрижку?</p>
+        </div>
+
+        <div class="booking-layout">
+            <div class="appointment-picker">
+                <section class="picker-section" aria-labelledby="date-heading">
+                    <div class="section-heading">
+                        <h2 class="section-title" id="date-heading">Дата визита</h2>
+                        <div class="month-controls">
+                            <button class="month-arrow" id="previous-month" type="button" aria-label="Предыдущий месяц">‹</button>
+                            <p class="month-label" id="month-label" aria-live="polite"></p>
+                            <button class="month-arrow" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+                        </div>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                    </div>
+                    <div class="calendar-days" id="calendar-days" role="group" aria-label="Дни месяца"></div>
+                </section>
+
+                <section class="picker-section time-section" aria-labelledby="time-heading">
+                    <div class="section-heading time-heading">
+                        <h2 class="section-title" id="time-heading">Время визита</h2>
+                        <p class="unavailable-key"><span class="unavailable-sample" aria-hidden="true"></span>Занято</p>
+                    </div>
+                    <div class="time-slots" id="time-slots" role="group" aria-label="Время визита"></div>
+                </section>
+
+                <section class="bottom-bar" aria-labelledby="selection-heading">
+                    <div>
+                        <h2 class="selection-heading" id="selection-heading">Выбранное время</h2>
+                        <p class="visit-summary" id="visit-summary" aria-live="polite"></p>
+                    </div>
+                    <button class="continue-button" id="continue-button" type="button" disabled>
+                        Далее <span class="button-arrow" aria-hidden="true">→</span>
+                    </button>
+                </section>
+            </div>
+
+            <aside class="booking-summary" aria-labelledby="summary-heading">
+                <h2 class="summary-title" id="summary-heading">Ваша запись</h2>
+                <dl class="summary-list">
+                    <div class="summary-row">
+                        <dt>Услуга</dt>
+                        <dd>Мужская стрижка</dd>
+                    </div>
+                    <div class="summary-row">
+                        <dt>Длительность</dt>
+                        <dd>45 минут</dd>
+                    </div>
+                </dl>
+                <div class="summary-total">
+                    <span>Итого</span>
+                    <strong>1 500 ₽</strong>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <p>Контур · Барбершоп</p>
+            <p>Время указано по Москве</p>
+        </div>
+    </footer>
+    <dialog class="review-dialog" id="review-dialog" aria-labelledby="review-heading">
+        <h2 class="section-title" id="review-heading">Проверьте данные записи</h2>
+        <p class="review-details" id="review-details"></p>
+        <p class="review-note">Запись пока не оформлена.</p>
+        <form method="dialog">
+            <button class="review-close" type="submit" autofocus>Вернуться к выбору</button>
+        </form>
+    </dialog>
+    <script src="script.js"></script>
+</body>
 </html>

@@ -1,67 +1,169 @@
-// JavaScript для страницы выбора даты и времени.
-//
-// ЗАДАНИЕ
-// ========
-// Оживить свою свёрстанную страницу. Скорее всего на ней будет работать:
-//   1. При открытии страницы выбрать день по умолчанию.
-//   2. По клику на день — день становится выбранным,
-//      слоты обновляются.
-//   3. По клику на слот — время становится выбранным,
-//      попадает в нижнюю панель.
-//   4. Стрелки «‹» и «›» листают месяцы.
-//   5. Дни раньше «сегодня» нельзя выбрать.
-//   6. Нижняя панель обновляется при выборе дня и времени.
-//
-// ГДЕ ЖИВУТ ДАННЫЕ
-// ----------------
-// Слотов пока нет с сервера. Захардкодьте массив в этом файле.
-// Формат слота: { time: "10:00", available: true }.
-// «Сегодня» можно взять из new Date() или захардкодить —
-// как удобнее для проверки.
-//
-// СТРУКТУРА КОДА
-// --------------
-// Разделите код на смысловые части комментариями:
-//   1. Данные (слоты, «сегодня»).
-//   2. Состояние (месяц, день, время, слоты).
-//   3. Чистые функции (для работы с датами).
-//   4. Отрисовка и обработчики.
-//   5. Инициализация.
-//
-// ЧИСТЫЕ ФУНКЦИИ
-// --------------
-// Если понадобится строить сетку календаря — вот функция,
-// которую можно использовать. Она не зависит от DOM,
-// просто принимает год и месяц и возвращает массив недель.
-//
-// function buildCalendarGrid(year, month) {
-//   const firstDay = new Date(year, month, 1);
-//   const lastDay = new Date(year, month + 1, 0);
-//   const daysInMonth = lastDay.getDate();
-//   const startDayOfWeek = firstDay.getDay();
-//   const offset = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
-//   const prevMonthLastDay = new Date(year, month, 0).getDate();
-//
-//   const cells = [];
-//
-//   for (let i = offset - 1; i >= 0; i--) {
-//     cells.push({ day: prevMonthLastDay - i, otherMonth: true });
-//   }
-//   for (let d = 1; d <= daysInMonth; d++) {
-//     cells.push({ day: d, otherMonth: false });
-//   }
-//   const totalCells = Math.ceil(cells.length / 7) * 7;
-//   let nextDay = 1;
-//   while (cells.length < totalCells) {
-//     cells.push({ day: nextDay, otherMonth: true });
-//     nextDay++;
-//   }
-//
-//   const weeks = [];
-//   for (let i = 0; i < cells.length; i += 7) {
-//     weeks.push(cells.slice(i, i + 7));
-//   }
-//   return weeks;
-// }
+"use strict";
 
-// Начните писать код здесь.
+// Данные и форматирование
+const salonTimeZone = "Europe/Moscow";
+const times = [
+    "10:00", "10:45", "11:30", "12:15", "13:00", "13:45",
+    "14:30", "15:15", "16:00", "16:45", "17:30", "18:15"
+];
+const salonDateFormat = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: salonTimeZone, year: "numeric", month: "numeric", day: "numeric"
+});
+const monthFormat = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC", month: "long" });
+const dateFormat = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: "UTC", weekday: "long", day: "numeric", month: "long"
+});
+
+// Выбранный день хранится отдельно от месяца, который открыт в календаре.
+const state = {
+    today: null,
+    currentYear: null,
+    currentMonth: null,
+    selectedDay: null,
+    selectedTime: null,
+    slots: []
+};
+
+const calendar = document.querySelector("#calendar-days");
+const monthLabel = document.querySelector("#month-label");
+const timeSlots = document.querySelector("#time-slots");
+const visitSummary = document.querySelector("#visit-summary");
+const continueButton = document.querySelector("#continue-button");
+const reviewDialog = document.querySelector("#review-dialog");
+const reviewDetails = document.querySelector("#review-details");
+
+// Календарные даты представлены как полночь UTC, чтобы часовой пояс
+// системы не сдвигал дни. Текущий день берётся по Москве.
+function calendarDate(year, month, day = 1) {
+    return new Date(Date.UTC(year, month, day));
+}
+
+function getSalonToday(now) {
+    const parts = Object.fromEntries(
+        salonDateFormat.formatToParts(now).map(({ type, value }) => [type, Number(value)])
+    );
+    return calendarDate(parts.year, parts.month - 1, parts.day);
+}
+
+function buildCalendarGrid(year, month) {
+    const firstDay = (calendarDate(year, month).getUTCDay() + 6) % 7;
+    const daysInMonth = calendarDate(year, month + 1, 0).getUTCDate();
+    const cellCount = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+    return Array.from({ length: cellCount }, (_, index) => {
+        const day = index - firstDay + 1;
+        return day >= 1 && day <= daysInMonth ? calendarDate(year, month, day) : null;
+    });
+}
+
+function getSlots(date) {
+    // Демонстрационное расписание с разной занятостью по дням.
+    const day = date.getUTCDate() + date.getUTCMonth() * 3;
+    return times.map((time, index) => ({
+        time,
+        available: (day + index * 2) % 7 >= 2
+    }));
+}
+
+function formatDay(date) {
+    const text = dateFormat.format(date);
+    return text[0].toUpperCase() + text.slice(1) + " " + date.getUTCFullYear();
+}
+
+// Отрисовка и обработчики
+function renderCalendar() {
+    const month = calendarDate(state.currentYear, state.currentMonth);
+    const title = monthFormat.format(month);
+    monthLabel.textContent = title[0].toUpperCase() + title.slice(1) + " " + state.currentYear;
+
+    calendar.innerHTML = buildCalendarGrid(state.currentYear, state.currentMonth).map(date => {
+        if (!date) return '<span aria-hidden="true"></span>';
+        const day = date.getUTCDate();
+        const selected = +date === +state.selectedDay;
+        const currentDay = +date === +state.today ? ' aria-current="date"' : "";
+        const disabled = date < state.today ? " disabled" : "";
+
+        return `<button class="calendar-day" type="button" data-day="${day}"
+            aria-label="${formatDay(date)}" aria-pressed="${selected}"${currentDay}${disabled}>${day}</button>`;
+    }).join("");
+
+    calendar.querySelectorAll("button:enabled").forEach(button => {
+        button.addEventListener("click", onDayClick);
+    });
+}
+
+function renderTimeSlots() {
+    timeSlots.innerHTML = state.slots.map(({ time, available }) => {
+        const label = available ? time : time + ", занято";
+        const selected = time === state.selectedTime;
+
+        return `<button class="time-slot" type="button" data-time="${time}"
+            aria-label="${label}" aria-pressed="${selected}"${available ? "" : " disabled"}>${time}</button>`;
+    }).join("");
+
+    timeSlots.querySelectorAll("button:enabled").forEach(button => {
+        button.addEventListener("click", onTimeSlotClick);
+    });
+}
+
+function updateBottomBar() {
+    const date = formatDay(state.selectedDay);
+    const time = state.selectedTime || "выберите время";
+    visitSummary.textContent = date + " • " + time;
+    continueButton.disabled = state.selectedTime === null;
+}
+
+function onDayClick(event) {
+    const day = Number(event.currentTarget.dataset.day);
+    const date = calendarDate(state.currentYear, state.currentMonth, day);
+    if (date < state.today || +date === +state.selectedDay) return;
+
+    state.selectedDay = date;
+    state.selectedTime = null;
+    state.slots = getSlots(date);
+    renderCalendar();
+    renderTimeSlots();
+    updateBottomBar();
+    calendar.querySelector('[aria-pressed="true"]').focus();
+}
+
+function onTimeSlotClick(event) {
+    const button = event.currentTarget;
+    state.selectedTime = button.dataset.time;
+    timeSlots.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    updateBottomBar();
+}
+
+function changeMonth(offset) {
+    const month = calendarDate(state.currentYear, state.currentMonth + offset);
+    state.currentYear = month.getUTCFullYear();
+    state.currentMonth = month.getUTCMonth();
+    renderCalendar();
+}
+
+function setupMonthNavigation() {
+    document.querySelector("#previous-month").addEventListener("click", () => changeMonth(-1));
+    document.querySelector("#next-month").addEventListener("click", () => changeMonth(1));
+}
+
+// Инициализация
+function init() {
+    state.today = getSalonToday(new Date());
+    state.selectedDay = state.today;
+    state.currentYear = state.today.getUTCFullYear();
+    state.currentMonth = state.today.getUTCMonth();
+    state.slots = getSlots(state.selectedDay);
+
+    renderCalendar();
+    renderTimeSlots();
+    updateBottomBar();
+    setupMonthNavigation();
+
+    continueButton.addEventListener("click", () => {
+        reviewDetails.textContent = visitSummary.textContent;
+        reviewDialog.showModal();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", init);
